@@ -19,13 +19,16 @@ try:
     model_data = load_model()
     rf_user_model = model_data["model"]
     user_features = model_data["features"]
-    right_median = model_data["right_median"]
-    left_median = model_data["left_median"]
+    medians = model_data.get("medians", {})
+    right_median = model_data.get("right_median", medians.get("Follicle No. (R)", 0.0))
+    left_median = model_data.get("left_median", medians.get("Follicle No. (L)", 0.0))
 
-except Exception as e:
+except FileNotFoundError:
     st.error("Model file not found! Please add pcos_model.pkl.")
     st.stop()
-
+except Exception as e:
+    st.error(f"Error loading model: {e}")
+    st.stop()
 # Application Title
 st.title("🩺 PCOS-AI")
 st.subheader("AI-Based PCOS Risk Assessment System")
